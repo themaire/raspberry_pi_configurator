@@ -1,11 +1,17 @@
 all:
   children:
     new:
+      vars:
+        ansible_ssh_common_args: '-o StrictHostKeyChecking=accept-new'
       hosts:
-      
-        raspai:
-          ansible_host: 192.168.2.14
-          ansible_user: pi
+        jeedom:
+          ansible_host: 192.168.0.25
+          ansible_user: nico
+          raspberry_pi_gpu_mem: '512'
+          ansible_ssh_private_key_file: ~/.ssh/nico.key
+          fan_shim: true # Pimoroni Fan SHIM on GPIO 18
+          jeedom: true # install Jeedom (optional tasks must be enabled: do_optional)
+          docker: false # Jeedom wants a dedicated machine: no Docker
 
         #piserve:
           # ansible_host: piserve.local

@@ -1,5 +1,8 @@
 #users_password_nico: "{{ vault_users_password_nico }}"
 #users_password_nicolas: "{{ vault_users_password_nicolas }}"
+# Jeedom database password (letters and digits only, 12+ characters)
+raspberry_pi_jeedom_db_password: "{{ vault_jeedom_db_password }}"
+
 users_admin:
 - { name: "nico", password: "{{ vault_users_password_nico }}" }
 users_no_admin:
