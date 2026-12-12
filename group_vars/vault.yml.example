@@ -1,0 +1,16 @@
+# Example vault: copy it into each group_vars folder, fill it in, then encrypt it.
+#
+#   cp group_vars/vault.yml.example group_vars/new/vault.yml
+#   ansible-vault encrypt group_vars/new/vault.yml
+#   ansible-vault edit group_vars/new/vault.yml      # to change it later
+#
+# The real group_vars/*/vault.yml files are in .gitignore: never commit them.
+# The group file (e.g. group_vars/new/new.yml) maps these vault_* variables to the
+# role variables, so the secrets stay in the encrypted file only.
+---
+# Unix and Samba passwords of the users declared in users_admin / users_no_admin
+vault_users_password_nico: "change-me"
+vault_users_password_nicolas: "change-me"
+
+# Jeedom MariaDB password (install_jeedom.yml): letters and digits only, 12+ characters
+vault_jeedom_db_password: "ChangeMe123456"

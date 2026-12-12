@@ -38,17 +38,34 @@ ssh-keygen -f ~/.ssh/nico.key
 **Important:** Replace the file `./roles/raspberry_pi/files/nico.key.pub` with your own public key, named after your future username (e.g. `nico.key.pub`).
 After running the playbook, you will be able to connect via SSH without a password.
 
-### 3 — Set Passwords in the Vault File
+### 3 — Create Your Own Vault File (essential)
 
-The vault file is stored in the `group_vars/new` folder (`vault.yml`). It only affects the `new` node group.
-
-Vault usage:
+**This step is mandatory.** The repository does **not** ship a vault: the real
+`group_vars/*/vault.yml` files are listed in `.gitignore` and never leave your computer.
+You must create your own from the example file, otherwise the playbook stops on undefined
+`vault_*` variables:
 
 ```bash
-ansible-vault rekey ./group_vars/new/vault.yml
-3 Edit the vault file
-ansible-vault edit ./group_vars/new/vault.yml
+# 1. Copy the example into the group folder (here the "new" group)
+cp group_vars/vault.yml.example group_vars/new/vault.yml
+
+# 2. Replace every "change-me" with your own passwords
+nano group_vars/new/vault.yml
+
+# 3. Encrypt it (choose a strong vault password and keep it safe)
+ansible-vault encrypt group_vars/new/vault.yml
 ```
+
+Later on:
+
+```bash
+ansible-vault edit  group_vars/new/vault.yml   # change a password
+ansible-vault rekey group_vars/new/vault.yml   # change the vault password
+```
+
+Never commit your vault, even encrypted, and never reuse the example passwords.
+The vault only affects its own group (`new` here). The group file (`group_vars/new/new.yml`)
+maps the `vault_*` variables to the role's variables.
 
 It is recommended to declare one admin user first, and no regular users.
 
@@ -81,9 +98,10 @@ raspbian_configurator/
 │       ├── templates/
 │       └── tests/
 ├── group_vars/
+│   ├── vault.yml.example   # template: copy it, fill it in, encrypt it
 │   └── new/
 │       ├── new.yml
-│       └── vault.yml
+│       └── vault.yml       # your own vault (git-ignored, create it yourself)
 └── README.md
 ```
 
