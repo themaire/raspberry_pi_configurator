@@ -35,7 +35,26 @@ On the computer where you will use Ansible, create an SSH key for your future Ra
 ssh-keygen -f ~/.ssh/nico.key
 ```
 
-**Important:** Replace the file `./roles/raspberry_pi/files/nico.key.pub` with your own public key, named after your future username (e.g. `nico.key.pub`).
+**Important:** Put your public key in a `files/` folder **next to the playbook**, named after
+the admin user (`files/<name>.key.pub`, here `files/nico.key.pub`):
+
+```bash
+mkdir -p files
+cp ~/.ssh/nico.key.pub files/
+```
+
+The role looks for `files/<name>.key.pub` in its own `files/` folder first, then in this
+project folder. Keep it here rather than in `roles/raspberry_pi_configurator/files/`:
+the role folder is overwritten by `ansible-galaxy install --force`. A public key is not a
+secret, so this file may be committed. If it is missing, the role stops with a message
+naming the file to create.
+
+Because the key does not have a default name (`id_rsa`, `id_ed25519`...), SSH will not use it
+on its own: declare it for each host in `inventory.yml`
+(`ansible_ssh_private_key_file: ~/.ssh/nico.key`), or in `~/.ssh/config`.
+If the user already exists on the Pi, `ssh-copy-id -i ~/.ssh/nico.key.pub nico@<pi-address>`
+installs the key before the first run.
+
 After running the playbook, you will be able to connect via SSH without a password.
 
 ### 3 — Create Your Own Vault File (essential)
@@ -87,6 +106,8 @@ Edit the `inventory.yml` file. Several boards are present as examples.
 raspbian_configurator/
 ├── inventory.yml
 ├── play_configrasp.yml
+├── files/
+│   └── nico.key.pub        # public key of each admin user (<name>.key.pub)
 ├── roles/
 │   └── raspberry_pi_configurator/
 │       ├── defaults/
